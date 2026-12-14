@@ -1034,18 +1034,11 @@ function initSupabaseFromStorage() {
     }
   } catch {}
 
-  if (url && key && window.supabase) {
+if (url && key && window.supabase) {
     appState.supabaseClient = window.supabase.createClient(url, key);
     appState.supabaseConnected = true;
   }
 }
-      } catch {}
-
-      if (url && key && window.supabase) {
-        appState.supabaseClient = window.supabase.createClient(url, key);
-        appState.supabaseConnected = true;
-      }
-    }
 
     function mapDbRowToOrder(row) {
       return {
