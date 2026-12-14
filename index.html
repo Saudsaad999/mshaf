@@ -227,21 +227,21 @@
           <div class="w-10 h-10 mx-auto mb-2 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-lg">
             <i class="fa-solid fa-book-open"></i>
           </div>
-          <div class="text-xl sm:text-3xl font-black text-emerald-900" id="stat-total-mushafs">14,820</div>
+          <div class="text-xl sm:text-3xl font-black text-emerald-900" id="stat-total-mushafs">—</div>
           <div class="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">مصحف تم جمعه وفرزه</div>
         </div>
         <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-100 shadow-sm text-center">
           <div class="w-10 h-10 mx-auto mb-2 rounded-xl bg-gold-100 text-gold-600 flex items-center justify-center text-lg">
             <i class="fa-solid fa-screwdriver-wrench"></i>
           </div>
-          <div class="text-xl sm:text-3xl font-black text-emerald-900">9,640</div>
+          <div class="text-xl sm:text-3xl font-black text-emerald-900" id="stat-completed-mushafs">—</div>
           <div class="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">مصحف تمت صيانته</div>
         </div>
         <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-100 shadow-sm text-center">
           <div class="w-10 h-10 mx-auto mb-2 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-lg">
             <i class="fa-solid fa-users"></i>
           </div>
-          <div class="text-xl sm:text-3xl font-black text-emerald-900" id="stat-donors">3,412</div>
+          <div class="text-xl sm:text-3xl font-black text-emerald-900" id="stat-donors">—</div>
           <div class="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">مساهم شريك في الأجر</div>
         </div>
       </div>
@@ -570,7 +570,7 @@
         <h2 class="text-xl font-extrabold text-emerald-950 mb-1">تتبع رحلة المصاحف</h2>
         <p class="text-xs sm:text-sm text-slate-500 mb-4">أدخل رقم التتبع الخاص بطلبك لمشاهدة مراحل الجمع والفرز والصيانة والمعالجة الشرعية.</p>
         <div class="flex gap-2">
-          <input id="track-search-input" type="text" placeholder="مثال: QCA-2026-849" class="flex-1 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-bold uppercase focus:border-emerald-600 focus:outline-none" />
+          <input id="track-search-input" type="text" placeholder="مثال: QCA-3F9A1C07B2" class="flex-1 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-bold uppercase focus:border-emerald-600 focus:outline-none" />
           <button onclick="searchTrackingCode()" class="bg-emerald-800 hover:bg-emerald-700 text-white font-bold px-6 rounded-2xl transition flex items-center gap-2">
             <i class="fa-solid fa-magnifying-glass"></i>
             <span class="hidden sm:inline">بحث</span>
@@ -635,7 +635,7 @@
         <div class="space-y-1.5">
           <h2 class="text-xl sm:text-2xl font-black text-emerald-950">الدخول إلى سجلي وشهاداتي</h2>
           <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
-            لحماية خصوصية المساهمين، أدخل <strong>رقم جوالك</strong> المسجل في الطلب لعرض سجل مشاركاتك وحالاتها وشهادات التقدير الخاصة بك فقط.
+            لحماية خصوصية المساهمين، أدخل <strong>رقم جوالك</strong> و<strong>رمز أحد طلباتك</strong> لعرض سجل مشاركاتك وحالاتها وشهادات التقدير الخاصة بك فقط.
           </p>
         </div>
 
@@ -643,6 +643,11 @@
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1.5">رقم الجوال *</label>
             <input id="login-phone-input" type="tel" required placeholder="05XXXXXXXX" dir="ltr" autocomplete="off" class="w-full p-4 rounded-2xl bg-slate-50 border border-slate-200 text-base font-extrabold text-slate-900 text-center tracking-wider focus:border-emerald-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">رمز أحد طلباتك (للتحقق) *</label>
+            <input id="login-code-input" type="text" required placeholder="QCA-XXXXXXXXXX" dir="ltr" autocomplete="off" class="w-full p-4 rounded-2xl bg-slate-50 border border-slate-200 text-base font-extrabold text-slate-900 text-center tracking-wider uppercase focus:border-emerald-600 focus:outline-none" />
+            <p class="text-[11px] text-slate-500 mt-1.5">تجده في رسالة التأكيد عند تقديم الطلب، أو تواصل مع الجمعية.</p>
           </div>
           <button type="submit" id="login-submit-btn" class="w-full bg-emerald-800 hover:bg-emerald-700 text-white font-extrabold text-sm py-3.5 rounded-2xl shadow-md transition flex items-center justify-center gap-2">
             <i class="fa-solid fa-arrow-right-to-bracket"></i>
@@ -931,7 +936,6 @@
     const STORAGE_KEYS = {
       DONATIONS: 'qca_mushaf_donations_v2',
       VEHICLES: 'qca_pickup_vehicles_v1',
-      SB_CONFIG: 'qca_supabase_config_v1',
       LOGGED_IN_PHONE: 'qca_logged_in_phone_v1'
     };
 
@@ -949,7 +953,7 @@
       selectedTrackingId: '',
       searchedOrder: null,
       loggedInPhone: '',
-      totalAssociationMushafs: 14820,
+      loginCode: '',
       supabaseClient: null,
       supabaseConnected: false,
       donations: [],
@@ -988,13 +992,13 @@
 
     function formatLocationHtml(loc) {
       const raw = String(loc || '');
-      const escaped = raw.replace(/</g, '<').replace(/>/g, '>');
-      const urlMatch = escaped.match(/(https?:\/\/[^\s)]+)/i);
-      if (!urlMatch) return escaped;
+      if (!raw) return '<span class="text-slate-500">محفوظ لدى الجمعية</span>';
+      const urlMatch = raw.match(/(https?:\/\/[^\s)]+)/i);
+      if (!urlMatch) return esc(raw);
       const url = urlMatch[1];
-      const remainder = escaped.replace(url, '').replace(/\(\s*\)/g, '').trim();
-      const mapBtn = `<a href="${url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold transition"><i class="fa-solid fa-location-dot text-emerald-700"></i><span>فتح الموقع على الخريطة</span></a>`;
-      return remainder ? `${mapBtn} <span class="text-slate-600 mr-1">${remainder}</span>` : mapBtn;
+      const remainder = raw.replace(url, '').replace(/\(\s*\)/g, '').replace(/^[\s—-]+|[\s—-]+$/g, '').trim();
+      const mapBtn = `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold transition"><i class="fa-solid fa-location-dot text-emerald-700"></i><span>فتح الموقع على الخريطة</span></a>`;
+      return remainder ? `${mapBtn} <span class="text-slate-600 mr-1">${esc(remainder)}</span>` : mapBtn;
     }
 
     function loadLocalData() {
@@ -1018,27 +1022,26 @@
       localStorage.setItem(STORAGE_KEYS.VEHICLES, JSON.stringify(appState.dropoffPoints));
     }
 
-function initSupabaseFromStorage() {
-  let url = DEFAULT_SB_URL;
-  let key = DEFAULT_SB_KEY;
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.SB_CONFIG);
-    if (raw) {
-      const cfg = JSON.parse(raw);
-      if (cfg.url && cfg.url.startsWith('https://oyecaywfmmrrpnejtphv.supabase.co')) {
-        url = cfg.url.replace(/\/rest\/v1\/?$/, '');
-      }
-      if (cfg.key && cfg.key.startsWith('sb_publishable_8ZtFOj_cpjfcHWmxrI0JtQ_xSrDDFh5')) {
-        key = cfg.key.trim();
+    function initSupabaseFromStorage() {
+      if (window.supabase && DEFAULT_SB_URL && DEFAULT_SB_KEY) {
+        appState.supabaseClient = window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY, {
+          auth: { persistSession: false }
+        });
+        appState.supabaseConnected = true;
       }
     }
-  } catch {}
 
-if (url && key && window.supabase) {
-    appState.supabaseClient = window.supabase.createClient(url, key);
-    appState.supabaseConnected = true;
-  }
-}
+    // تنظيف أي نص قبل وضعه في HTML (حماية من XSS)
+    function esc(v) {
+      return String(v ?? '').replace(/[&<>"'`]/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;'
+      }[c]));
+    }
+
+    function safeUrl(u) {
+      const raw = String(u || '').trim();
+      return /^https?:\/\//i.test(raw) ? raw : '';
+    }
 
     function mapDbRowToOrder(row) {
       return {
@@ -1049,7 +1052,9 @@ if (url && key && window.supabase) {
         condition: row.condition || 'مصاحف مخالفة للطبعة المعتمدة',
         method: row.method || 'استلام من الموقع (مندوب)',
         location: row.location || '',
-        date: row.order_date || '21 نوفمبر 2026',
+        date: row.order_date || '',
+        preferredDate: row.preferred_date || '',
+        timeSlot: row.time_slot || '',
         step: Number(row.step || 1),
         processingSummary: row.processing_summary || null
       };
@@ -1082,59 +1087,46 @@ if (url && key && window.supabase) {
       refreshAllViews();
     }
 
-    async function fetchOrdersByPhone(phone) {
-      const variants = getPhoneVariants(phone);
+    // جلب طلبات المستخدم: يلزم رقم الجوال + رمز أحد طلباته
+    async function fetchOrdersByPhone(phone, code) {
       const norm = normalizeSaudiPhone(phone);
-      if (!norm) return [];
-
-      let dbOrders = [];
-      if (appState.supabaseConnected && appState.supabaseClient && variants.length > 0) {
-        try {
-          const { data, error } = await appState.supabaseClient
-            .from('mushaf_orders')
-            .select('*')
-            .in('donor_phone', variants)
-            .order('created_at', { ascending: false });
-
-          if (!error && Array.isArray(data)) {
-            dbOrders = data.map(mapDbRowToOrder);
-          }
-        } catch (err) {
-          console.warn('Fetch user orders error:', err);
-        }
+      if (!norm || !code || !appState.supabaseConnected) return [];
+      const { data, error } = await appState.supabaseClient
+        .rpc('my_mushaf_orders', { p_phone: norm, p_code: String(code).trim().toUpperCase() });
+      if (error) {
+        console.warn('Fetch user orders error:', error);
+        throw error;
       }
-
-      const localMatches = appState.donations.filter(d => normalizeSaudiPhone(d.donorPhone) === norm);
-      const mergedMap = new Map();
-      dbOrders.forEach(o => mergedMap.set(o.id, o));
-      localMatches.forEach(o => {
-        if (!mergedMap.has(o.id)) mergedMap.set(o.id, o);
-      });
-
-      const finalOrders = Array.from(mergedMap.values());
-      appState.donations = finalOrders;
-      return finalOrders;
+      const orders = (data || []).map(mapDbRowToOrder);
+      appState.donations = orders;
+      return orders;
     }
 
-    async function dbSaveOrder(orderObj, isUpdate = false) {
-      if (appState.supabaseConnected && appState.supabaseClient) {
-        const payload = {
-          tracking_code: orderObj.id,
-          donor_name: orderObj.donorName,
-          donor_phone: orderObj.donorPhone,
-          quantity: orderObj.quantity,
-          condition: orderObj.condition,
-          method: orderObj.method,
-          location: orderObj.location,
-          order_date: orderObj.date,
-          step: orderObj.step,
-          processing_summary: orderObj.processingSummary
-        };
-        const { error } = isUpdate
-          ? await appState.supabaseClient.from('mushaf_orders').update(payload).eq('tracking_code', orderObj.id)
-          : await appState.supabaseClient.from('mushaf_orders').insert(payload);
-        if (error) throw error;
-      }
+    async function loadPublicStats() {
+      if (!appState.supabaseConnected) return;
+      const { data, error } = await appState.supabaseClient.rpc('mushaf_public_stats');
+      if (error || !data) return;
+      const fmt = n => Number(n || 0).toLocaleString('en-US');
+      document.getElementById('stat-total-mushafs').textContent = fmt(data.total_mushafs);
+      document.getElementById('stat-completed-mushafs').textContent = fmt(data.completed_mushafs);
+      document.getElementById('stat-donors').textContent = fmt(data.donors);
+    }
+
+    // إنشاء الطلب: رمز التتبع يتولد في الخادم، ولا يمكن للعميل تعديل المرحلة
+    async function dbCreateOrder(o) {
+      if (!appState.supabaseConnected) throw new Error('تعذر الاتصال بقاعدة البيانات');
+      const { data, error } = await appState.supabaseClient.rpc('create_mushaf_order', {
+        p_name: o.donorName,
+        p_phone: o.donorPhone,
+        p_quantity: o.quantity,
+        p_condition: o.condition,
+        p_method: o.method,
+        p_location: o.location,
+        p_preferred_date: o.preferredDate || '',
+        p_time_slot: o.timeSlot || ''
+      });
+      if (error) throw error;
+      return data;
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
@@ -1148,6 +1140,7 @@ if (url && key && window.supabase) {
       loadLocalData();
       initSupabaseFromStorage();
       updateImpactCalculator(5);
+      loadPublicStats();
       await syncPublicLocationsFromDatabase();
 
       refreshAllViews();
@@ -1332,7 +1325,7 @@ if (url && key && window.supabase) {
       toast.className = `${bgClass} text-white px-4 py-3 rounded-2xl shadow-xl border flex items-center gap-3 text-sm font-bold pointer-events-auto transition-all duration-300`;
       toast.innerHTML = `
         <i class="fa-solid ${iconClass} text-lg shrink-0"></i>
-        <span class="flex-1 leading-snug">${message}</span>
+        <span class="flex-1 leading-snug">${esc(message)}</span>
       `;
       container.appendChild(toast);
 
@@ -1431,7 +1424,7 @@ if (url && key && window.supabase) {
 ${nameLine}${phoneLine}✅ رقم الطلب: *${order.id}*
 📖 العدد: *${order.quantity} مصاحف* (${order.condition})
 🚚 الطريقة: *${order.method}*
-📍 موقعها / الإحداثية: ${order.location}
+📍 موقعها / الإحداثية: ${order.location || 'محفوظ لدى الجمعية'}
 📅 الموعد: *${dateStr}${slotStr}*`;
     }
 
@@ -1449,6 +1442,12 @@ ${nameLine}${phoneLine}✅ رقم الطلب: *${order.id}*
       textarea.dataset.waPhone = waPhone;
       document.getElementById('wa-send-link').href = `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`;
       document.getElementById('whatsapp-modal').classList.remove('hidden');
+    }
+
+    function openWhatsAppById(id) {
+      const order = appState.donations.find(d => d.id === id)
+        || (appState.searchedOrder && appState.searchedOrder.id === id ? appState.searchedOrder : null);
+      if (order) openWhatsAppModal(order);
     }
 
     function updateWhatsAppLinkBeforeOpen() {
@@ -1472,9 +1471,15 @@ ${nameLine}${phoneLine}✅ رقم الطلب: *${order.id}*
       const condition = document.querySelector('input[name="condition"]:checked').value;
       const donorName = document.getElementById('form-donor-name').value.trim();
       const rawPhone = document.getElementById('form-donor-phone').value.trim();
-      const donorPhone = normalizeSaudiPhone(rawPhone) || rawPhone;
-      const randomNum = Math.floor(100 + Math.random() * 899);
-      const trackingCode = `QCA-2026-${randomNum}`;
+      const donorPhone = normalizeSaudiPhone(rawPhone);
+      if (!/^05\d{8}$/.test(donorPhone)) {
+        showToast('يرجى إدخال رقم جوال سعودي صحيح (05XXXXXXXX)', 'info');
+        return;
+      }
+      if (quantity < 1 || quantity > 500) {
+        showToast('عدد المصاحف يجب أن يكون بين 1 و 500', 'info');
+        return;
+      }
 
       let locationText = '';
       let methodText = '';
@@ -1484,6 +1489,10 @@ ${nameLine}${phoneLine}✅ رقم الطلب: *${order.id}*
       if (appState.donationMethod === 'pickup') {
         methodText = 'استلام من الموقع (مندوب)';
         const locationLink = (document.getElementById('form-location-link')?.value || '').trim();
+        if (!safeUrl(locationLink)) {
+          showToast('يرجى إدخال رابط موقع صحيح يبدأ بـ https:// أو الضغط على «تحديد موقعي الآن»', 'info');
+          return;
+        }
         const note = (document.getElementById('form-address-note')?.value || '').trim();
         preferredDate = document.getElementById('form-date').value;
         timeSlot = document.getElementById('form-timeslot').value;
@@ -1495,10 +1504,15 @@ ${nameLine}${phoneLine}✅ رقم الطلب: *${order.id}*
         locationText = point ? `${point.name} — ${getVehicleMapHref(point)}` : select.value;
       }
 
-      const todayStr = new Date().toLocaleDateString('ar-SA', { day: 'numeric', month: 'long', year: 'numeric' });
+      const submitBtn = e.submitter || document.querySelector('#donation-form button[type="submit"]');
+      const oldBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>جاري إرسال الطلب...</span>';
+      }
 
       const newDonation = {
-        id: trackingCode,
+        id: '',
         donorName,
         donorPhone,
         quantity,
@@ -1507,28 +1521,36 @@ ${nameLine}${phoneLine}✅ رقم الطلب: *${order.id}*
         location: locationText,
         preferredDate,
         timeSlot,
-        date: todayStr,
+        date: new Date().toISOString().slice(0, 10),
         step: 1,
         processingSummary: null
       };
 
-      if (donorPhone) {
-        appState.loggedInPhone = normalizeSaudiPhone(donorPhone);
-        sessionStorage.setItem(STORAGE_KEYS.LOGGED_IN_PHONE, appState.loggedInPhone);
-      }
-
-      appState.donations = [newDonation];
-      appState.selectedTrackingId = trackingCode;
-      appState.searchedOrder = newDonation;
-
       try {
-        await dbSaveOrder(newDonation, false);
-        showToast(`تم تسجيل طلبك! رمز التتبع: ${trackingCode}`);
+        newDonation.id = await dbCreateOrder(newDonation);
       } catch (err) {
-        console.warn('Order DB save warning:', err);
-        showToast(`تم حفظ الطلب (${trackingCode})`, 'info');
+        console.warn('Order DB save error:', err);
+        showToast(`تعذر تسجيل الطلب: ${err.message || 'خطأ في الاتصال'}`, 'info');
+        return;
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = oldBtnHtml;
+        }
       }
 
+      appState.loggedInPhone = donorPhone;
+      appState.loginCode = newDonation.id;
+      appState.selectedTrackingId = newDonation.id;
+      appState.searchedOrder = newDonation;
+      try {
+        await fetchOrdersByPhone(donorPhone, newDonation.id);
+      } catch {
+        appState.donations = [newDonation];
+      }
+
+      showToast(`تم تسجيل طلبك! رمز التتبع: ${newDonation.id} — احتفظ به`);
+      loadPublicStats();
       refreshAllViews();
       openWhatsAppModal(newDonation);
       switchTab('track');
@@ -1554,8 +1576,8 @@ ${nameLine}${phoneLine}✅ رقم الطلب: *${order.id}*
           ? 'bg-emerald-800 text-white border-emerald-800 shadow-sm'
           : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-emerald-50';
         return `
-          <button onclick="selectTracking('${d.id}')" class="px-3.5 py-2 rounded-xl border text-xs font-extrabold transition flex items-center gap-2 ${activeClass}">
-            <span>${d.id}</span>
+          <button onclick="selectTracking('${esc(d.id)}')" class="px-3.5 py-2 rounded-xl border text-xs font-extrabold transition flex items-center gap-2 ${activeClass}">
+            <span>${esc(d.id)}</span>
             <span class="opacity-80">(${d.quantity} مصاحف)</span>
           </button>
         `;
@@ -1576,20 +1598,11 @@ ${nameLine}${phoneLine}✅ رقم الطلب: *${order.id}*
       }
 
       let found = appState.donations.find(d => d.id.toUpperCase() === query);
-      if (!found && appState.supabaseConnected && appState.supabaseClient) {
-        try {
-          const { data, error } = await appState.supabaseClient
-            .from('mushaf_orders')
-            .select('*')
-            .ilike('tracking_code', query)
-            .limit(1);
-
-          if (!error && Array.isArray(data) && data.length > 0) {
-            found = mapDbRowToOrder(data[0]);
-            appState.searchedOrder = found;
-          }
-        } catch (err) {
-          console.warn('Tracking search error:', err);
+      if (!found && appState.supabaseConnected) {
+        const { data, error } = await appState.supabaseClient.rpc('track_mushaf_order', { p_code: query });
+        if (error) console.warn('Tracking search error:', error);
+        if (!error && Array.isArray(data) && data.length > 0) {
+          found = mapDbRowToOrder(data[0]);
         }
       }
 
@@ -1625,7 +1638,7 @@ ${nameLine}${phoneLine}✅ رقم الطلب: *${order.id}*
       }
 
       const steps = [
-        { num: 1, title: 'تم استلام الطلب إلكترونياً', desc: `تم تسجيل طلب جمع المصاحف المخالفة (${donation.quantity} مصاحف - ${donation.condition}) وجدولة الاستلام.`, icon: 'fa-clipboard-check' },
+        { num: 1, title: 'تم استلام الطلب إلكترونياً', desc: `تم تسجيل طلب جمع المصاحف المخالفة (${esc(donation.quantity)} مصاحف - ${esc(donation.condition)}) وجدولة الاستلام.`, icon: 'fa-clipboard-check' },
         { num: 2, title: 'سيارة الاستلام / المندوب في الطريق', descHtml: `موقعها: ${formatLocationHtml(donation.location)}. تم جدولة جمع المصاحف ونقلها لمقر الجمعية.`, icon: 'fa-car-side' },
         { num: 3, title: 'الفرز والتصنيف الفني', desc: 'يقوم فريق الجمعية بفحص الطبعات وتحديد المسار المناسب لكل نسخة (صيانة أو معالجة شرعية).', icon: 'fa-layer-group' },
         { num: 4, title: 'الصيانة والترميم أو المعالجة الشرعية الآمنة', desc: 'إتمام أعمال الصيانة في معمل الجمعية أو المعالجة الشرعية المعتمدة دون توزيع.', icon: 'fa-screwdriver-wrench' }
@@ -1667,12 +1680,12 @@ ${nameLine}${phoneLine}✅ رقم الطلب: *${order.id}*
               </div>
               <div>
                 <span class="text-[11px] font-bold text-emerald-700">تقرير المعالجة والصيانة</span>
-                <h4 class="font-extrabold text-emerald-950 text-base">${donation.processingSummary.facility}</h4>
+                <h4 class="font-extrabold text-emerald-950 text-base">${esc(donation.processingSummary.facility)}</h4>
               </div>
             </div>
-            <span class="text-xs font-bold bg-white text-emerald-800 px-3 py-1 rounded-xl border border-emerald-200">${donation.processingSummary.completedDate}</span>
+            <span class="text-xs font-bold bg-white text-emerald-800 px-3 py-1 rounded-xl border border-emerald-200">${esc(donation.processingSummary.completedDate)}</span>
           </div>
-          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${donation.processingSummary.notes}</p>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${esc(donation.processingSummary.notes)}</p>
         </div>
       ` : '';
 
@@ -1681,17 +1694,17 @@ ${nameLine}${phoneLine}✅ رقم الطلب: *${order.id}*
           <div>
             <div class="flex items-center gap-2">
               <span class="text-xs font-bold text-slate-400">رقم التتبع:</span>
-              <span class="text-base sm:text-lg font-black text-emerald-900">${donation.id}</span>
+              <span class="text-base sm:text-lg font-black text-emerald-900">${esc(donation.id)}</span>
             </div>
-            <div class="text-xs text-slate-500 mt-0.5">${donation.method} • ${donation.date}</div>
+            <div class="text-xs text-slate-500 mt-0.5">${esc(donation.method)} • ${esc(donation.date)}</div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button onclick='openWhatsAppModal(${JSON.stringify(donation)})' class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition">
+            <button onclick="openWhatsAppById('${esc(donation.id)}')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition">
               <i class="fa-brands fa-whatsapp text-sm"></i>
               <span>إرسال للجمعية واتساب</span>
             </button>
             <div class="bg-emerald-50 text-emerald-800 border border-emerald-200 px-3.5 py-1.5 rounded-xl text-xs font-extrabold">
-              ${donation.quantity} مصاحف (${donation.condition})
+              ${esc(donation.quantity)} مصاحف (${esc(donation.condition)})
             </div>
           </div>
         </div>
@@ -1712,19 +1725,27 @@ ${nameLine}${phoneLine}✅ رقم الطلب: *${order.id}*
         return;
       }
 
+      const code = (document.getElementById('login-code-input').value || '').trim().toUpperCase();
+      if (!code) {
+        showToast('يرجى إدخال رمز أحد طلباتك للتحقق من ملكية الرقم', 'info');
+        return;
+      }
+
       btn.disabled = true;
       btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>جاري جلب سجلك...</span>`;
 
-      appState.donations = [];
-      appState.loggedInPhone = norm;
-      sessionStorage.setItem(STORAGE_KEYS.LOGGED_IN_PHONE, norm);
-
-      const orders = await fetchOrdersByPhone(norm);
-      if (orders.length > 0) {
-        appState.selectedTrackingId = orders[0].id;
-        showToast(`تم الدخول بنجاح! تم العثور على ${orders.length} طلب مسجل برقمك`);
-      } else {
-        showToast('تم الدخول برقم الجوال، لا توجد طلبات سابقة مسجلة بهذا الرقم حتى الآن', 'info');
+      try {
+        const orders = await fetchOrdersByPhone(norm, code);
+        if (orders.length > 0) {
+          appState.loggedInPhone = norm;
+          appState.loginCode = code;
+          appState.selectedTrackingId = orders[0].id;
+          showToast(`تم الدخول بنجاح! تم العثور على ${orders.length} طلب مسجل برقمك`);
+        } else {
+          showToast('رقم الجوال لا يطابق رمز الطلب، تأكد من البيانات', 'info');
+        }
+      } catch {
+        showToast('تعذر الاتصال بقاعدة البيانات، حاول لاحقاً', 'info');
       }
 
       btn.disabled = false;
@@ -1734,24 +1755,28 @@ ${nameLine}${phoneLine}✅ رقم الطلب: *${order.id}*
 
     async function refreshLoggedInUserOrders() {
       if (!appState.loggedInPhone) return;
-      const orders = await fetchOrdersByPhone(appState.loggedInPhone);
-      if (orders.length > 0 && !appState.selectedTrackingId) {
-        appState.selectedTrackingId = orders[0].id;
+      try {
+        const orders = await fetchOrdersByPhone(appState.loggedInPhone, appState.loginCode);
+        if (orders.length > 0 && !appState.selectedTrackingId) {
+          appState.selectedTrackingId = orders[0].id;
+        }
+        refreshAllViews();
+        showToast('تم تحديث سجل طلباتك وشهاداتك');
+      } catch {
+        showToast('تعذر تحديث السجل، حاول لاحقاً', 'info');
       }
-      refreshAllViews();
-      showToast('تم تحديث سجل طلباتك وشهاداتك');
     }
 
     function logoutUserPhone() {
       appState.loggedInPhone = '';
+      appState.loginCode = '';
       appState.selectedTrackingId = '';
       appState.searchedOrder = null;
       appState.donations = [];
-      sessionStorage.removeItem(STORAGE_KEYS.LOGGED_IN_PHONE);
-      localStorage.removeItem(STORAGE_KEYS.LOGGED_IN_PHONE);
-      localStorage.removeItem(STORAGE_KEYS.DONATIONS);
       const input = document.getElementById('login-phone-input');
       if (input) input.value = '';
+      const codeInput = document.getElementById('login-code-input');
+      if (codeInput) codeInput.value = '';
       refreshAllViews();
       showToast('تم تسجيل الخروج من السجل', 'info');
     }
@@ -1786,7 +1811,7 @@ ${nameLine}${phoneLine}✅ رقم الطلب: *${order.id}*
 
       document.getElementById('cert-donor-name').textContent = displayName;
       document.getElementById('cert-mushaf-total').textContent = `${totalMushafs} مصاحف`;
-      document.getElementById('cert-verify-code').textContent = myOrders[0] ? myOrders[0].id : `QCA-${appState.loggedInPhone.slice(-4)}`;
+      document.getElementById('cert-verify-code').textContent = myOrders[0] ? myOrders[0].id : '—';
 
       const historyContainer = document.getElementById('profile-history-list');
       if (!historyContainer) return;
@@ -1794,7 +1819,7 @@ ${nameLine}${phoneLine}✅ رقم الطلب: *${order.id}*
       if (myOrders.length === 0) {
         historyContainer.innerHTML = `
           <div class="text-center py-8 bg-slate-50 rounded-2xl border border-slate-200/70 space-y-3">
-            <p class="text-sm font-bold text-slate-600">لا توجد طلبات مسجلة برقم الجوال <span dir="ltr">${appState.loggedInPhone}</span> حتى الآن.</p>
+            <p class="text-sm font-bold text-slate-600">لا توجد طلبات مسجلة برقم الجوال <span dir="ltr">${esc(appState.loggedInPhone)}</span> حتى الآن.</p>
             <button type="button" onclick="switchTab('donate')" class="bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl transition">
               إنشاء أول طلب تسليم مصاحف
             </button>
@@ -1813,18 +1838,18 @@ ${nameLine}${phoneLine}✅ رقم الطلب: *${order.id}*
           <div class="p-4 rounded-2xl border border-slate-200/80 hover:border-emerald-300 bg-slate-50/50 flex flex-wrap items-center justify-between gap-3 transition">
             <div>
               <div class="flex items-center gap-2">
-                <span class="font-extrabold text-emerald-950 text-sm">${d.id}</span>
+                <span class="font-extrabold text-emerald-950 text-sm">${esc(d.id)}</span>
                 ${badge}
               </div>
-              <div class="text-xs text-slate-500 mt-1">${d.quantity} مصاحف • ${d.condition} • ${d.date}</div>
+              <div class="text-xs text-slate-500 mt-1">${esc(d.quantity)} مصاحف • ${esc(d.condition)} • ${esc(d.date)}</div>
               <div class="text-[11px] text-slate-500 mt-1">${formatLocationHtml(d.location)}</div>
             </div>
             <div class="flex items-center gap-2">
-              <button type="button" onclick="openOrderCertificate('${d.id}')" class="bg-gold-50 hover:bg-gold-100 text-gold-600 border border-gold-200 text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1">
+              <button type="button" onclick="openOrderCertificate('${esc(d.id)}')" class="bg-gold-50 hover:bg-gold-100 text-gold-600 border border-gold-200 text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1">
                 <i class="fa-solid fa-certificate"></i>
                 <span>الشهادة</span>
               </button>
-              <button type="button" onclick="switchTab('track'); selectTracking('${d.id}');" class="bg-white hover:bg-emerald-800 hover:text-white text-emerald-800 border border-emerald-200 text-xs font-bold px-3.5 py-2 rounded-xl transition">
+              <button type="button" onclick="switchTab('track'); selectTracking('${esc(d.id)}');" class="bg-white hover:bg-emerald-800 hover:text-white text-emerald-800 border border-emerald-200 text-xs font-bold px-3.5 py-2 rounded-xl transition">
                 التتبع
               </button>
             </div>
@@ -1865,7 +1890,7 @@ ${nameLine}${phoneLine}✅ رقم الطلب: *${order.id}*
       if (!select) return;
       const currentVal = select.value;
       select.innerHTML = appState.dropoffPoints.map(v =>
-        `<option value="${v.name}">${v.name} — ${v.area || ''}</option>`
+        `<option value="${esc(v.name)}">${esc(v.name)} — ${esc(v.area || '')}</option>`
       ).join('');
       if (currentVal && [...select.options].some(o => o.value === currentVal)) {
         select.value = currentVal;
@@ -1922,13 +1947,13 @@ ${nameLine}${phoneLine}✅ رقم الطلب: *${order.id}*
               <div class="flex items-start justify-between gap-2">
                 <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
                   <i class="fa-solid fa-car-side text-[#8C9B1E]"></i>
-                  <span>${point.name}</span>
+                  <span>${esc(point.name)}</span>
                 </h3>
-                <span class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full border ${statusBadge}">${point.status}</span>
+                <span class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full border ${statusBadge}">${esc(point.status)}</span>
               </div>
 
               <div class="mt-2">
-                <a href="${mapHref}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-extrabold transition">
+                <a href="${esc(mapHref)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-extrabold transition">
                   <i class="fa-solid fa-location-dot text-emerald-700"></i>
                   <span>موقع السيارة على الخريطة</span>
                   <i class="fa-solid fa-arrow-up-left-from-square text-[10px]"></i>
@@ -1936,26 +1961,26 @@ ${nameLine}${phoneLine}✅ رقم الطلب: *${order.id}*
               </div>
 
               <div class="flex flex-wrap items-center gap-4 mt-3 text-xs text-slate-600">
-                ${point.area ? `<span class="font-bold text-emerald-800"><i class="fa-solid fa-map-pin ml-1"></i>${point.area}</span>` : ''}
-                <span><i class="fa-regular fa-clock ml-1 text-slate-400"></i>${point.hours}</span>
+                ${point.area ? `<span class="font-bold text-emerald-800"><i class="fa-solid fa-map-pin ml-1"></i>${esc(point.area)}</span>` : ''}
+                <span><i class="fa-regular fa-clock ml-1 text-slate-400"></i>${esc(point.hours)}</span>
               </div>
               <div class="mt-3">
                 <div class="flex justify-between text-[11px] text-slate-500 mb-1">
                   <span>نسبة حمولة سيارة الاستلام</span>
-                  <span class="font-bold">${point.capacityPercent}%</span>
+                  <span class="font-bold">${Number(point.capacityPercent) || 0}%</span>
                 </div>
                 <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                  <div class="h-full ${barColor} rounded-full" style="width: ${point.capacityPercent}%"></div>
+                  <div class="h-full ${barColor} rounded-full" style="width: ${Math.max(0, Math.min(100, Number(point.capacityPercent) || 0))}%"></div>
                 </div>
               </div>
             </div>
 
             <div class="flex gap-2 pt-2 border-t border-slate-200/70">
-              <a href="${mapHref}" target="_blank" rel="noopener noreferrer" class="flex-1 bg-white hover:bg-slate-100 text-emerald-900 border border-slate-200 text-xs font-extrabold py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
+              <a href="${esc(mapHref)}" target="_blank" rel="noopener noreferrer" class="flex-1 bg-white hover:bg-slate-100 text-emerald-900 border border-slate-200 text-xs font-extrabold py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
                 <i class="fa-solid fa-location-arrow text-emerald-700"></i>
                 <span>فتح الموقع</span>
               </a>
-              <button onclick="selectDropoffAndDonate('${point.name.replace(/'/g, "\\'")}')" class="flex-1 bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
+              <button onclick="selectDropoffAndDonate(${esc(JSON.stringify(String(point.id)))})" class="flex-1 bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
                 <i class="fa-solid fa-paper-plane"></i>
                 <span>تسليم لهذه السيارة</span>
               </button>
@@ -1965,16 +1990,12 @@ ${nameLine}${phoneLine}✅ رقم الطلب: *${order.id}*
       }).join('');
     }
 
-    function selectDropoffAndDonate(pointName) {
+    function selectDropoffAndDonate(pointId) {
       switchTab('donate');
       setDonationMethod('dropoff');
       const select = document.getElementById('form-dropoff-point');
-      for (let i = 0; i < select.options.length; i++) {
-        if (select.options[i].value.startsWith(pointName)) {
-          select.selectedIndex = i;
-          break;
-        }
-      }
+      const idx = appState.dropoffPoints.findIndex(p => String(p.id) === String(pointId));
+      if (idx >= 0) select.selectedIndex = idx;
       syncSelectedVehicleQuickLink();
     }
   </script>
