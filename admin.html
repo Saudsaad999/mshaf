@@ -274,8 +274,8 @@
   </main>
 
   <script>
-    const DEFAULT_SB_URL = 'https://hhlhmlvkclpkjjapwlfv.supabase.co';
-    const DEFAULT_SB_KEY = 'sb_publishable_zbaTUGPjuDaTMYxvQC_0Qw_6GECR4q5';
+const DEFAULT_SB_URL = 'https://oyecaywfmmrrpnejtphv.supabase.co';
+const DEFAULT_SB_KEY = 'sb_publishable_8ZtFOj_cpjfcHWmxrI0JtQ_xSrDDFh5';
 
     const STORAGE_KEYS = {
       VEHICLES: 'qca_pickup_vehicles_v1',
@@ -311,24 +311,24 @@
       }, 3200);
     }
 
-    function initSupabase() {
-      let url = DEFAULT_SB_URL;
-      let key = DEFAULT_SB_KEY;
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.SB_CONFIG);
-        if (raw) {
-          const cfg = JSON.parse(raw);
-          if (cfg.url) url = cfg.url.replace(/\/rest\/v1\/?$/, '');
-          if (cfg.key) key = cfg.key.trim();
-        }
-      } catch {}
-
-      if (url && key && window.supabase) {
-        adminState.supabaseClient = window.supabase.createClient(url, key);
-        const badge = document.getElementById('db-connection-badge');
-        if (badge) badge.classList.remove('hidden');
-      }
+   function initSupabase() {
+  let url = DEFAULT_SB_URL;
+  let key = DEFAULT_SB_KEY;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.SB_CONFIG);
+    if (raw) {
+      const cfg = JSON.parse(raw);
+      if (cfg.url) url = cfg.url.replace(/\/rest\/v1\/?$/, '');
+      if (cfg.key) key = cfg.key.trim();
     }
+  } catch {}
+
+  if (url && key && window.supabase) {
+    adminState.supabaseClient = window.supabase.createClient(url, key);
+    const badge = document.getElementById('db-connection-badge');
+    if (badge) badge.classList.remove('hidden');
+  }
+}
 
     function loadLocalState() {
       try {
