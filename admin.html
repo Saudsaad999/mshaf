@@ -61,6 +61,35 @@
   <!-- Toast Container -->
   <div id="toast-container" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
 
+  <!-- Admin Login Screen -->
+  <div id="admin-login-screen" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl border border-slate-200/80 shadow-xl overflow-hidden">
+      <div class="islamic-pattern p-6 text-white text-center">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-white/10 border border-gold-400/40 text-gold-400 flex items-center justify-center text-2xl">
+          <i class="fa-solid fa-lock"></i>
+        </div>
+        <h1 class="text-lg font-black mt-3">دخول لوحة الإدارة</h1>
+        <p class="text-xs text-emerald-100 mt-1">جمع المصاحف المخالفة — للمشرفين فقط</p>
+      </div>
+      <form onsubmit="handleAdminLogin(event)" class="p-6 space-y-4">
+        <div id="admin-login-error" class="hidden text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2.5"></div>
+        <div>
+          <label for="admin-login-email" class="block text-xs font-bold text-slate-700 mb-1.5">البريد الإلكتروني</label>
+          <input id="admin-login-email" type="email" required autocomplete="username" dir="ltr" class="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold focus:border-emerald-600 focus:outline-none" />
+        </div>
+        <div>
+          <label for="admin-login-password" class="block text-xs font-bold text-slate-700 mb-1.5">كلمة المرور</label>
+          <input id="admin-login-password" type="password" required autocomplete="current-password" dir="ltr" class="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold focus:border-emerald-600 focus:outline-none" />
+        </div>
+        <button type="submit" id="admin-login-btn" class="w-full bg-emerald-800 hover:bg-emerald-700 text-white font-extrabold text-sm py-3.5 rounded-xl shadow transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-arrow-right-to-bracket"></i><span>دخول</span>
+        </button>
+        <a href="index.html" class="block text-center text-xs font-bold text-slate-500 hover:text-emerald-700">العودة لواجهة المستخدم</a>
+      </form>
+    </div>
+  </div>
+
+  <div id="admin-app" class="hidden flex-1 flex flex-col">
   <!-- Top Header -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-emerald-100 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
@@ -75,10 +104,13 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <span id="db-connection-badge" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl">
-          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span>متصل بقاعدة البيانات</span>
+        <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl">
+          <i class="fa-solid fa-user-shield"></i>
+          <span id="admin-user-email" dir="ltr"></span>
         </span>
+        <button type="button" onclick="handleAdminLogout()" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-extrabold px-3 py-2.5 rounded-xl transition flex items-center gap-1.5">
+          <i class="fa-solid fa-right-from-bracket"></i><span>خروج</span>
+        </button>
         <a href="index.html" class="bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-extrabold px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5">
           <i class="fa-solid fa-arrow-up-right-from-square"></i>
           <span>واجهة المستخدم</span>
@@ -272,86 +304,187 @@
     </section>
 
   </main>
+  </div>
 
   <script>
-const DEFAULT_SB_URL = 'https://oyecaywfmmrrpnejtphv.supabase.co';
-const DEFAULT_SB_KEY = 'sb_publishable_8ZtFOj_cpjfcHWmxrI0JtQ_xSrDDFh5';
-
-    const STORAGE_KEYS = {
-      VEHICLES: 'qca_pickup_vehicles_v1',
-      DELEGATE_LOCATIONS: 'qca_delegate_pickup_locations_v1',
-      SB_CONFIG: 'qca_supabase_config_v1'
-    };
-
-    const DEFAULT_VEHICLES = [
-      { id: 1, name: 'سيارة الاستلام (1) - حي الروضة', area: 'شرق الرياض', address: 'https://maps.google.com/?q=24.7254,46.7745', distance: '1.8 كم', hours: 'مفتوح 24 ساعة (استقبال مباشر وميداني)', status: 'متاح', capacityPercent: 32 },
-      { id: 2, name: 'سيارة الاستلام (2) - جامع الراجحي', area: 'شرق الرياض', address: 'https://maps.google.com/?q=24.6778,46.7796', distance: '3.2 كم', hours: 'يومياً من 4:00 عصراً - 10:30 مساءً', status: 'متاح', capacityPercent: 45 },
-      { id: 3, name: 'سيارة الاستلام (3) - حي الياسمين', area: 'شمال الرياض', address: 'https://maps.google.com/?q=24.8235,46.6579', distance: '5.4 كم', hours: '8:00 صباحاً - 12:00 منتصف الليل', status: 'شبه ممتلئ', capacityPercent: 82 },
-      { id: 4, name: 'سيارة الاستلام (4) - حي النرجس', area: 'شمال الرياض', address: 'https://maps.google.com/?q=24.8531,46.6732', distance: '6.1 كم', hours: 'يومياً من 3:00 عصراً - 11:00 مساءً', status: 'متاح', capacityPercent: 20 }
-    ];
+    const SB_URL = 'https://oyecaywfmmrrpnejtphv.supabase.co';
+    const SB_KEY = 'sb_publishable_8ZtFOj_cpjfcHWmxrI0JtQ_xSrDDFh5';
 
     const adminState = {
-      supabaseClient: null,
+      sb: null,
       vehicles: [],
       delegateLocations: [],
       orders: []
     };
 
+    // ==================== HELPERS ====================
+    function esc(v) {
+      return String(v ?? '').replace(/[&<>"'`]/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;'
+      }[c]));
+    }
+
+    function safeUrl(u) {
+      const raw = String(u || '').trim();
+      return /^https?:\/\//i.test(raw) ? raw : '';
+    }
+
     function showToast(message, type = 'success') {
       const container = document.getElementById('toast-container');
       const toast = document.createElement('div');
-      const bg = type === 'success' ? 'bg-emerald-900 border-gold-400/50' : 'bg-slate-800 border-slate-600';
-      const icon = type === 'success' ? 'fa-circle-check text-gold-400' : 'fa-circle-info text-emerald-300';
+      const bg = type === 'success' ? 'bg-emerald-900 border-gold-400/50' : (type === 'error' ? 'bg-red-900 border-red-400/50' : 'bg-slate-800 border-slate-600');
+      const icon = type === 'success' ? 'fa-circle-check text-gold-400' : (type === 'error' ? 'fa-triangle-exclamation text-red-200' : 'fa-circle-info text-emerald-300');
       toast.className = `${bg} text-white px-4 py-3 rounded-2xl shadow-xl border flex items-center gap-2.5 text-xs sm:text-sm font-bold pointer-events-auto transition-all duration-300`;
-      toast.innerHTML = `<i class="fa-solid ${icon} text-base shrink-0"></i><span>${message}</span>`;
+      toast.innerHTML = `<i class="fa-solid ${icon} text-base shrink-0"></i><span>${esc(message)}</span>`;
       container.appendChild(toast);
       setTimeout(() => {
         toast.style.opacity = '0';
         setTimeout(() => toast.remove(), 300);
-      }, 3200);
+      }, 3600);
     }
 
-   function initSupabase() {
-  let url = DEFAULT_SB_URL;
-  let key = DEFAULT_SB_KEY;
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.SB_CONFIG);
-    if (raw) {
-      const cfg = JSON.parse(raw);
-      if (cfg.url) url = cfg.url.replace(/\/rest\/v1\/?$/, '');
-      if (cfg.key) key = cfg.key.trim();
-    }
-  } catch {}
-
-  if (url && key && window.supabase) {
-    adminState.supabaseClient = window.supabase.createClient(url, key);
-    const badge = document.getElementById('db-connection-badge');
-    if (badge) badge.classList.remove('hidden');
-  }
-}
-
-    function loadLocalState() {
-      try {
-        const v = localStorage.getItem(STORAGE_KEYS.VEHICLES);
-        adminState.vehicles = v ? JSON.parse(v) : structuredClone(DEFAULT_VEHICLES);
-      } catch {
-        adminState.vehicles = structuredClone(DEFAULT_VEHICLES);
-      }
-
-      try {
-        const d = localStorage.getItem(STORAGE_KEYS.DELEGATE_LOCATIONS);
-        adminState.delegateLocations = d ? JSON.parse(d) : [];
-      } catch {
-        adminState.delegateLocations = [];
+    function dbError(err, fallback) {
+      console.warn(err);
+      const msg = err && err.message ? err.message : '';
+      if (/row-level security|permission denied/i.test(msg)) {
+        showToast('ليس لديك صلاحية لهذه العملية', 'error');
+      } else {
+        showToast(`${fallback}${msg ? ': ' + msg : ''}`, 'error');
       }
     }
 
-    function persistVehicles() {
-      localStorage.setItem(STORAGE_KEYS.VEHICLES, JSON.stringify(adminState.vehicles));
+    function setBusy(btn, busy, html) {
+      if (!btn) return;
+      btn.disabled = busy;
+      if (html) btn.innerHTML = html;
     }
 
-    function persistDelegateLocations() {
-      localStorage.setItem(STORAGE_KEYS.DELEGATE_LOCATIONS, JSON.stringify(adminState.delegateLocations));
+    // ==================== AUTH ====================
+    function initSupabase() {
+      if (!window.supabase) {
+        showToast('تعذر تحميل مكتبة قاعدة البيانات', 'error');
+        return false;
+      }
+      adminState.sb = window.supabase.createClient(SB_URL, SB_KEY);
+      return true;
+    }
+
+    function showLoginScreen(message) {
+      document.getElementById('admin-app').classList.add('hidden');
+      document.getElementById('admin-login-screen').classList.remove('hidden');
+      const err = document.getElementById('admin-login-error');
+      if (message) {
+        err.textContent = message;
+        err.classList.remove('hidden');
+      } else {
+        err.classList.add('hidden');
+      }
+    }
+
+    async function showAdminApp(user) {
+      document.getElementById('admin-login-screen').classList.add('hidden');
+      document.getElementById('admin-app').classList.remove('hidden');
+      document.getElementById('admin-user-email').textContent = user.email || '';
+      await syncAllAdminData();
+    }
+
+    async function checkAdminAndEnter(user) {
+      const { data: isAdmin, error } = await adminState.sb.rpc('is_admin');
+      if (error) {
+        console.warn(error);
+        await adminState.sb.auth.signOut();
+        showLoginScreen('تعذر التحقق من الصلاحيات. تأكد من تشغيل ملف supabase-setup.sql');
+        return;
+      }
+      if (!isAdmin) {
+        await adminState.sb.auth.signOut();
+        showLoginScreen('هذا الحساب ليس لديه صلاحية مشرف');
+        return;
+      }
+      await showAdminApp(user);
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('admin-login-email').value.trim();
+      const password = document.getElementById('admin-login-password').value;
+      const btn = document.getElementById('admin-login-btn');
+      const oldHtml = btn.innerHTML;
+      setBusy(btn, true, '<i class="fa-solid fa-spinner fa-spin"></i><span>جاري الدخول...</span>');
+
+      const { data, error } = await adminState.sb.auth.signInWithPassword({ email, password });
+      setBusy(btn, false, oldHtml);
+
+      if (error || !data.user) {
+        showLoginScreen('البريد أو كلمة المرور غير صحيحة');
+        return;
+      }
+      document.getElementById('admin-login-password').value = '';
+      await checkAdminAndEnter(data.user);
+    }
+
+    async function handleAdminLogout() {
+      await adminState.sb.auth.signOut();
+      adminState.vehicles = [];
+      adminState.delegateLocations = [];
+      adminState.orders = [];
+      renderAll();
+      showLoginScreen();
+    }
+
+    // ==================== DATA SYNC ====================
+    async function syncAllAdminData() {
+      const sb = adminState.sb;
+      const [vRes, dRes, oRes] = await Promise.all([
+        sb.from('pickup_vehicles').select('*').order('id', { ascending: true }),
+        sb.from('delegate_pickup_locations').select('*').order('id', { ascending: false }),
+        sb.from('mushaf_orders').select('*').order('created_at', { ascending: false })
+      ]);
+
+      if (vRes.error) dbError(vRes.error, 'تعذر جلب السيارات');
+      else adminState.vehicles = vRes.data.map(r => ({
+        id: r.id,
+        name: r.name || '',
+        area: r.area || '',
+        address: r.address || '',
+        hours: r.hours || 'يومياً',
+        status: r.status || 'متاح',
+        capacityPercent: Number(r.capacity_percent ?? 0)
+      }));
+
+      if (dRes.error) dbError(dRes.error, 'تعذر جلب مواقع المندوب');
+      else adminState.delegateLocations = dRes.data.map(r => ({
+        id: r.id,
+        name: r.name || '',
+        area: r.area || '',
+        mapUrl: r.map_url || '',
+        hours: r.hours || 'يومياً',
+        status: r.status || 'متاح'
+      }));
+
+      if (oRes.error) dbError(oRes.error, 'تعذر جلب الطلبات');
+      else adminState.orders = oRes.data.map(r => ({
+        id: r.tracking_code || String(r.id),
+        donorName: r.donor_name || 'مساهم كريم',
+        donorPhone: r.donor_phone || '',
+        quantity: Number(r.quantity || 1),
+        condition: r.condition || '',
+        method: r.method || '',
+        location: r.location || '',
+        date: r.order_date || '',
+        preferredDate: r.preferred_date || '',
+        timeSlot: r.time_slot || '',
+        step: Number(r.step || 1)
+      }));
+
+      renderAll();
+    }
+
+    function renderAll() {
+      renderVehiclesAdmin();
+      renderDelegateLocationsAdmin();
+      renderOrdersAdmin();
+      updateStats();
     }
 
     function updateStats() {
@@ -377,7 +510,6 @@ const DEFAULT_SB_KEY = 'sb_publishable_8ZtFOj_cpjfcHWmxrI0JtQ_xSrDDFh5';
     function editVehiclePoint(id) {
       const item = adminState.vehicles.find(v => String(v.id) === String(id));
       if (!item) return;
-
       document.getElementById('vehicle-edit-id').value = item.id;
       document.getElementById('admin-vehicle-name').value = item.name || '';
       document.getElementById('admin-vehicle-area').value = item.area || '';
@@ -390,84 +522,68 @@ const DEFAULT_SB_KEY = 'sb_publishable_8ZtFOj_cpjfcHWmxrI0JtQ_xSrDDFh5';
     }
 
     async function deleteVehiclePoint(id) {
+      const item = adminState.vehicles.find(v => String(v.id) === String(id));
+      if (!item || !confirm(`حذف «${item.name}»؟`)) return;
+      const { error } = await adminState.sb.from('pickup_vehicles').delete().eq('id', id);
+      if (error) return dbError(error, 'تعذر حذف السيارة');
       adminState.vehicles = adminState.vehicles.filter(v => String(v.id) !== String(id));
-      persistVehicles();
       renderVehiclesAdmin();
       updateStats();
-
-      if (adminState.supabaseClient) {
-        try {
-          await adminState.supabaseClient.from('pickup_vehicles').delete().eq('id', id);
-        } catch {}
-      }
       showToast('تم حذف موقع السيارة');
     }
 
     async function saveVehiclePoint(e) {
       e.preventDefault();
       const editId = document.getElementById('vehicle-edit-id').value.trim();
-      const record = {
-        id: editId || Date.now(),
+      const address = document.getElementById('admin-vehicle-address').value.trim();
+      if (!safeUrl(address)) {
+        showToast('رابط الموقع يجب أن يبدأ بـ https://', 'info');
+        return;
+      }
+      const payload = {
         name: document.getElementById('admin-vehicle-name').value.trim(),
         area: document.getElementById('admin-vehicle-area').value.trim(),
-        address: document.getElementById('admin-vehicle-address').value.trim(),
+        address,
         distance: 'موقع مباشر',
         hours: document.getElementById('admin-vehicle-hours').value.trim() || 'يومياً',
         status: document.getElementById('admin-vehicle-status').value || 'متاح',
-        capacityPercent: Math.max(0, Math.min(100, Number(document.getElementById('admin-vehicle-capacity').value) || 0))
+        capacity_percent: Math.max(0, Math.min(100, Number(document.getElementById('admin-vehicle-capacity').value) || 0))
       };
 
-      if (editId) {
-        adminState.vehicles = adminState.vehicles.map(v => String(v.id) === String(editId) ? { ...v, ...record, id: v.id } : v);
-      } else {
-        adminState.vehicles.push(record);
-      }
+      const btn = document.getElementById('vehicle-submit-btn');
+      const oldHtml = btn.innerHTML;
+      setBusy(btn, true, '<i class="fa-solid fa-spinner fa-spin"></i><span>جاري الحفظ...</span>');
+      const { error } = editId
+        ? await adminState.sb.from('pickup_vehicles').update(payload).eq('id', editId)
+        : await adminState.sb.from('pickup_vehicles').insert(payload);
+      setBusy(btn, false, oldHtml);
 
-      persistVehicles();
-      renderVehiclesAdmin();
-      updateStats();
+      if (error) return dbError(error, 'تعذر حفظ السيارة');
       resetVehicleForm();
-
-      if (adminState.supabaseClient) {
-        try {
-          await adminState.supabaseClient.from('pickup_vehicles').upsert({
-            id: Number(record.id),
-            name: record.name,
-            area: record.area,
-            address: record.address,
-            distance: record.distance,
-            hours: record.hours,
-            status: record.status,
-            capacity_percent: record.capacityPercent
-          });
-        } catch {}
-      }
-
+      await syncAllAdminData();
       showToast(editId ? 'تم تحديث موقع السيارة بنجاح' : 'تم حفظ موقع السيارة بنجاح');
     }
 
     function renderVehiclesAdmin() {
       const container = document.getElementById('admin-vehicles-list');
       if (!container) return;
-
       if (!adminState.vehicles.length) {
         container.innerHTML = `<div class="col-span-full text-center py-6 text-xs font-bold text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">لا توجد سيارات استلام مضافة حالياً.</div>`;
         return;
       }
-
       container.innerHTML = adminState.vehicles.map(v => `
         <div class="p-4 rounded-2xl border border-slate-200 bg-white flex items-start justify-between gap-3">
           <div class="space-y-1 min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="font-extrabold text-sm text-emerald-950">${v.name}</span>
-              <span class="text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full">${v.status}</span>
+              <span class="font-extrabold text-sm text-emerald-950">${esc(v.name)}</span>
+              <span class="text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full">${esc(v.status)}</span>
             </div>
-            <div class="text-xs font-bold text-slate-600">القطاع: ${v.area || 'غير محدد'} • الحمولة: ${v.capacityPercent ?? 0}%</div>
-            <div class="text-[11px] text-slate-500 truncate" dir="ltr">${v.address || ''}</div>
+            <div class="text-xs font-bold text-slate-600">القطاع: ${esc(v.area || 'غير محدد')} • الحمولة: ${Number(v.capacityPercent) || 0}%</div>
+            <div class="text-[11px] text-slate-500 truncate" dir="ltr">${esc(v.address)}</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="editVehiclePoint('${v.id}')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold px-3 py-1.5 rounded-xl transition">تعديل</button>
-            <button type="button" onclick="deleteVehiclePoint('${v.id}')" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold px-2.5 py-1.5 rounded-xl transition"><i class="fa-solid fa-trash"></i></button>
+            <button type="button" onclick="editVehiclePoint('${esc(v.id)}')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold px-3 py-1.5 rounded-xl transition">تعديل</button>
+            <button type="button" onclick="deleteVehiclePoint('${esc(v.id)}')" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold px-2.5 py-1.5 rounded-xl transition"><i class="fa-solid fa-trash"></i></button>
           </div>
         </div>
       `).join('');
@@ -487,7 +603,6 @@ const DEFAULT_SB_KEY = 'sb_publishable_8ZtFOj_cpjfcHWmxrI0JtQ_xSrDDFh5';
     function editDelegateLocation(id) {
       const item = adminState.delegateLocations.find(loc => String(loc.id) === String(id));
       if (!item) return;
-
       document.getElementById('delegate-edit-id').value = item.id;
       document.getElementById('delegate-location-name').value = item.name || '';
       document.getElementById('delegate-location-area').value = item.area || '';
@@ -499,212 +614,142 @@ const DEFAULT_SB_KEY = 'sb_publishable_8ZtFOj_cpjfcHWmxrI0JtQ_xSrDDFh5';
     }
 
     async function deleteDelegateLocation(id) {
+      const item = adminState.delegateLocations.find(loc => String(loc.id) === String(id));
+      if (!item || !confirm(`حذف «${item.name}»؟`)) return;
+      const { error } = await adminState.sb.from('delegate_pickup_locations').delete().eq('id', id);
+      if (error) return dbError(error, 'تعذر حذف الموقع');
       adminState.delegateLocations = adminState.delegateLocations.filter(loc => String(loc.id) !== String(id));
-      persistDelegateLocations();
       renderDelegateLocationsAdmin();
       updateStats();
-
-      if (adminState.supabaseClient) {
-        try {
-          await adminState.supabaseClient.from('delegate_pickup_locations').delete().eq('id', id);
-        } catch {}
-      }
       showToast('تم حذف موقع المندوب');
     }
 
     async function saveDelegateLocation(e) {
       e.preventDefault();
       const editId = document.getElementById('delegate-edit-id').value.trim();
-      const record = {
-        id: editId || String(Date.now()),
+      const mapUrl = document.getElementById('delegate-location-map').value.trim();
+      if (!safeUrl(mapUrl)) {
+        showToast('رابط الموقع يجب أن يبدأ بـ https://', 'info');
+        return;
+      }
+      const payload = {
         name: document.getElementById('delegate-location-name').value.trim(),
         area: document.getElementById('delegate-location-area').value.trim(),
-        mapUrl: document.getElementById('delegate-location-map').value.trim(),
+        map_url: mapUrl,
         hours: document.getElementById('delegate-location-hours').value.trim() || 'يومياً',
         status: document.getElementById('delegate-location-status').value || 'متاح'
       };
 
-      if (editId) {
-        adminState.delegateLocations = adminState.delegateLocations.map(loc =>
-          String(loc.id) === String(editId) ? record : loc
-        );
-      } else {
-        adminState.delegateLocations.unshift(record);
-      }
+      const btn = document.getElementById('delegate-submit-btn');
+      const oldHtml = btn.innerHTML;
+      setBusy(btn, true, '<i class="fa-solid fa-spinner fa-spin"></i><span>جاري الحفظ...</span>');
+      const { error } = editId
+        ? await adminState.sb.from('delegate_pickup_locations').update(payload).eq('id', editId)
+        : await adminState.sb.from('delegate_pickup_locations').insert(payload);
+      setBusy(btn, false, oldHtml);
 
-      persistDelegateLocations();
-      renderDelegateLocationsAdmin();
-      updateStats();
+      if (error) return dbError(error, 'تعذر حفظ الموقع');
       resetDelegateLocationForm();
-
-      if (adminState.supabaseClient) {
-        try {
-          const payload = {
-            name: record.name,
-            area: record.area,
-            map_url: record.mapUrl,
-            hours: record.hours,
-            status: record.status
-          };
-          if (!isNaN(Number(record.id))) payload.id = Number(record.id);
-          await adminState.supabaseClient.from('delegate_pickup_locations').upsert(payload);
-        } catch {}
-      }
-
+      await syncAllAdminData();
       showToast(editId ? 'تم تحديث موقع تسليم المندوب بنجاح' : 'تم إضافة موقع تسليم المندوب بنجاح');
     }
 
     function renderDelegateLocationsAdmin() {
       const container = document.getElementById('admin-delegate-locations-list');
       if (!container) return;
-
       if (!adminState.delegateLocations.length) {
         container.innerHTML = `<div class="col-span-full text-center py-6 text-xs font-bold text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">لا توجد مواقع تسليم من المندوب مضافة حتى الآن.</div>`;
         return;
       }
-
       container.innerHTML = adminState.delegateLocations.map(loc => `
         <div class="p-4 rounded-2xl border border-slate-200 bg-white flex items-start justify-between gap-3">
           <div class="space-y-1 min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="font-extrabold text-sm text-emerald-950">${loc.name}</span>
-              <span class="text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full">${loc.status}</span>
+              <span class="font-extrabold text-sm text-emerald-950">${esc(loc.name)}</span>
+              <span class="text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full">${esc(loc.status)}</span>
             </div>
-            <div class="text-xs font-bold text-slate-600">القطاع: ${loc.area}</div>
-            <div class="text-[11px] text-slate-500">${loc.hours}</div>
+            <div class="text-xs font-bold text-slate-600">القطاع: ${esc(loc.area)}</div>
+            <div class="text-[11px] text-slate-500">${esc(loc.hours)}</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="editDelegateLocation('${loc.id}')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold px-3 py-1.5 rounded-xl transition">تعديل</button>
-            <button type="button" onclick="deleteDelegateLocation('${loc.id}')" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold px-2.5 py-1.5 rounded-xl transition"><i class="fa-solid fa-trash"></i></button>
+            <button type="button" onclick="editDelegateLocation('${esc(loc.id)}')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold px-3 py-1.5 rounded-xl transition">تعديل</button>
+            <button type="button" onclick="deleteDelegateLocation('${esc(loc.id)}')" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold px-2.5 py-1.5 rounded-xl transition"><i class="fa-solid fa-trash"></i></button>
           </div>
         </div>
       `).join('');
     }
 
-    // ==================== ORDERS SYNC & STEP UPDATE ====================
-    async function syncAllAdminData() {
-      if (adminState.supabaseClient) {
-        try {
-          const { data: vData, error: vErr } = await adminState.supabaseClient
-            .from('pickup_vehicles')
-            .select('*')
-            .order('id', { ascending: true });
-          if (!vErr && Array.isArray(vData) && vData.length > 0) {
-            adminState.vehicles = vData.map(r => ({
-              id: r.id,
-              name: r.name,
-              area: r.area || '',
-              address: r.address || '',
-              distance: r.distance || 'موقع مباشر',
-              hours: r.hours || 'يومياً',
-              status: r.status || 'متاح',
-              capacityPercent: Number(r.capacity_percent ?? 25)
-            }));
-            persistVehicles();
-          }
-
-          const { data: dData, error: dErr } = await adminState.supabaseClient
-            .from('delegate_pickup_locations')
-            .select('*')
-            .order('id', { ascending: false });
-          if (!dErr && Array.isArray(dData) && dData.length > 0) {
-            adminState.delegateLocations = dData.map(r => ({
-              id: String(r.id),
-              name: r.name,
-              area: r.area || '',
-              mapUrl: r.map_url || '',
-              hours: r.hours || 'يومياً',
-              status: r.status || 'متاح'
-            }));
-            persistDelegateLocations();
-          }
-
-          const { data: oData, error: oErr } = await adminState.supabaseClient
-            .from('mushaf_orders')
-            .select('*')
-            .order('created_at', { ascending: false });
-          if (!oErr && Array.isArray(oData)) {
-            adminState.orders = oData.map(r => ({
-              id: r.tracking_code || r.id,
-              donorName: r.donor_name || 'مساهم كريم',
-              donorPhone: r.donor_phone || '',
-              quantity: Number(r.quantity || 1),
-              condition: r.condition || '',
-              method: r.method || '',
-              location: r.location || '',
-              date: r.order_date || '',
-              step: Number(r.step || 1)
-            }));
-          }
-        } catch (err) {
-          console.warn('Admin sync warning:', err);
-        }
-      }
-
-      renderVehiclesAdmin();
-      renderDelegateLocationsAdmin();
-      renderOrdersAdmin();
-      updateStats();
-    }
-
-    async function updateOrderStep(trackingCode, newStep) {
+    // ==================== ORDERS ====================
+    async function updateOrderStep(trackingCode, newStep, selectEl) {
       const stepNum = Number(newStep);
-      adminState.orders = adminState.orders.map(o => o.id === trackingCode ? { ...o, step: stepNum } : o);
-      renderOrdersAdmin();
+      const order = adminState.orders.find(o => o.id === trackingCode);
+      const previous = order ? order.step : 1;
+      if (selectEl) selectEl.disabled = true;
 
-      if (adminState.supabaseClient) {
-        try {
-          await adminState.supabaseClient
-            .from('mushaf_orders')
-            .update({ step: stepNum })
-            .eq('tracking_code', trackingCode);
-          showToast(`تم تحديث مرحلة الطلب ${trackingCode} إلى المرحلة ${stepNum}/4`);
-        } catch {
-          showToast('تعذر التحديث في قاعدة البيانات', 'info');
-        }
+      const { data, error } = await adminState.sb
+        .from('mushaf_orders')
+        .update({ step: stepNum })
+        .eq('tracking_code', trackingCode)
+        .select('tracking_code');
+
+      if (selectEl) selectEl.disabled = false;
+      if (error || !data || data.length === 0) {
+        if (selectEl) selectEl.value = String(previous);
+        return dbError(error || { message: 'لم يتم العثور على الطلب' }, 'تعذر تحديث المرحلة');
       }
+      if (order) order.step = stepNum;
+      showToast(`تم تحديث مرحلة الطلب ${trackingCode} إلى ${stepNum}/4`);
     }
 
     function renderOrdersAdmin() {
       const container = document.getElementById('admin-orders-list');
       if (!container) return;
-
       if (!adminState.orders.length) {
         container.innerHTML = `<div class="text-center py-6 text-xs font-bold text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">لا توجد طلبات مسجلة حالياً.</div>`;
         return;
       }
-
-      container.innerHTML = adminState.orders.map(o => `
+      const stepNames = ['استلام الطلب', 'في الطريق', 'الفرز والتصنيف', 'مكتمل المعالجة'];
+      container.innerHTML = adminState.orders.map(o => {
+        const url = (String(o.location).match(/https?:\/\/[^\s)]+/i) || [])[0] || '';
+        const note = url ? String(o.location).replace(url, '').replace(/\(\s*\)/g, '').replace(/^[\s—-]+|[\s—-]+$/g, '').trim() : o.location;
+        const when = [o.preferredDate, o.timeSlot].filter(Boolean).join(' • ');
+        return `
         <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/50 flex flex-wrap items-center justify-between gap-3">
-          <div>
+          <div class="min-w-0 space-y-1">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="font-black text-sm text-emerald-950">${o.id}</span>
-              <span class="text-xs font-bold text-slate-700">${o.donorName}</span>
-              <span class="text-xs font-mono text-slate-500" dir="ltr">${o.donorPhone}</span>
+              <span class="font-black text-sm text-emerald-950" dir="ltr">${esc(o.id)}</span>
+              <span class="text-xs font-bold text-slate-700">${esc(o.donorName)}</span>
+              <a href="tel:${esc(o.donorPhone)}" class="text-xs font-mono text-emerald-700 hover:underline" dir="ltr">${esc(o.donorPhone)}</a>
             </div>
-            <div class="text-xs text-slate-600 mt-1">${o.quantity} مصاحف • ${o.condition} • ${o.method}</div>
+            <div class="text-xs text-slate-600">${esc(o.quantity)} مصاحف • ${esc(o.condition)} • ${esc(o.method)}${o.date ? ' • ' + esc(o.date) : ''}</div>
+            ${when ? `<div class="text-[11px] text-slate-500"><i class="fa-regular fa-calendar ml-1"></i>${esc(when)}</div>` : ''}
+            <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-2">
+              ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-lg font-bold"><i class="fa-solid fa-location-dot"></i>الموقع</a>` : ''}
+              ${note ? `<span>${esc(note)}</span>` : ''}
+            </div>
           </div>
           <div class="flex items-center gap-2">
             <label class="text-xs font-bold text-slate-600">المرحلة:</label>
-            <select onchange="updateOrderStep('${o.id}', this.value)" class="p-2 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-emerald-900">
-              <option value="1" ${o.step === 1 ? 'selected' : ''}>1 - استلام الطلب</option>
-              <option value="2" ${o.step === 2 ? 'selected' : ''}>2 - في الطريق</option>
-              <option value="3" ${o.step === 3 ? 'selected' : ''}>3 - الفرز والتصنيف</option>
-              <option value="4" ${o.step === 4 ? 'selected' : ''}>4 - مكتمل المعالجة</option>
+            <select onchange="updateOrderStep('${esc(o.id)}', this.value, this)" class="p-2 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-emerald-900">
+              ${stepNames.map((n, i) => `<option value="${i + 1}" ${o.step === i + 1 ? 'selected' : ''}>${i + 1} - ${n}</option>`).join('')}
             </select>
           </div>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
     }
 
+    // ==================== INIT ====================
     document.addEventListener('DOMContentLoaded', async () => {
-      loadLocalState();
-      initSupabase();
-      renderVehiclesAdmin();
-      renderDelegateLocationsAdmin();
-      renderOrdersAdmin();
-      updateStats();
-      await syncAllAdminData();
+      if (!initSupabase()) {
+        showLoginScreen('تعذر تحميل مكتبة قاعدة البيانات، تحقق من الاتصال بالإنترنت');
+        return;
+      }
+      const { data: { session } } = await adminState.sb.auth.getSession();
+      if (session && session.user) {
+        await checkAdminAndEnter(session.user);
+      } else {
+        showLoginScreen();
+      }
     });
   </script>
 </body>
