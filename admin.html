@@ -74,8 +74,8 @@
       <form onsubmit="handleAdminLogin(event)" class="p-6 space-y-4">
         <div id="admin-login-error" class="hidden text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2.5"></div>
         <div>
-          <label for="admin-login-email" class="block text-xs font-bold text-slate-700 mb-1.5">البريد الإلكتروني</label>
-          <input id="admin-login-email" type="email" required autocomplete="username" dir="ltr" class="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold focus:border-emerald-600 focus:outline-none" />
+          <label for="admin-login-email" class="block text-xs font-bold text-slate-700 mb-1.5">اسم المستخدم</label>
+          <input id="admin-login-email" type="text" required autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="مثال: saud" dir="ltr" class="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold focus:border-emerald-600 focus:outline-none" />
         </div>
         <div>
           <label for="admin-login-password" class="block text-xs font-bold text-slate-700 mb-1.5">كلمة المرور</label>
@@ -346,6 +346,7 @@
     function dbError(err, fallback) {
       console.warn(err);
       const msg = err && err.message ? err.message : '';
+      if (/SESSION_EXPIRED/.test(msg)) return;
       if (/row-level security|permission denied/i.test(msg)) {
         showToast('ليس لديك صلاحية لهذه العملية', 'error');
       } else {
@@ -359,14 +360,30 @@
       if (html) btn.innerHTML = html;
     }
 
-    // ==================== AUTH ====================
+    // ==================== AUTH (اسم مستخدم + كلمة مرور عبر قاعدة البيانات) ====================
+    const TOKEN_KEY = 'mshaf_admin_token';
+
+    function getToken() {
+      try { return sessionStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
+    }
+    function setToken(t) {
+      try { t ? sessionStorage.setItem(TOKEN_KEY, t) : sessionStorage.removeItem(TOKEN_KEY); } catch {}
+    }
+
     function initSupabase() {
-      if (!window.supabase) {
-        showToast('تعذر تحميل مكتبة قاعدة البيانات', 'error');
-        return false;
-      }
-      adminState.sb = window.supabase.createClient(SB_URL, SB_KEY);
+      if (!window.supabase) return false;
+      adminState.sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false } });
       return true;
+    }
+
+    // استدعاء دالة مشرف؛ لو انتهت الجلسة يرجع لشاشة الدخول
+    async function adminRpc(name, args = {}) {
+      const { data, error } = await adminState.sb.rpc(name, { p_token: getToken(), ...args });
+      if (error && /SESSION_EXPIRED/.test(error.message || '')) {
+        setToken('');
+        showLoginScreen('انتهت الجلسة، سجّل الدخول من جديد');
+      }
+      return { data, error };
     }
 
     function showLoginScreen(message) {
@@ -381,50 +398,42 @@
       }
     }
 
-    async function showAdminApp(user) {
+    async function showAdminApp(username) {
       document.getElementById('admin-login-screen').classList.add('hidden');
       document.getElementById('admin-app').classList.remove('hidden');
-      document.getElementById('admin-user-email').textContent = user.email || '';
+      document.getElementById('admin-user-email').textContent = username || '';
       await syncAllAdminData();
-    }
-
-    async function checkAdminAndEnter(user) {
-      const { data: isAdmin, error } = await adminState.sb.rpc('is_admin');
-      if (error) {
-        console.warn(error);
-        await adminState.sb.auth.signOut();
-        showLoginScreen('تعذر التحقق من الصلاحيات. تأكد من تشغيل ملف supabase-setup.sql');
-        return;
-      }
-      if (!isAdmin) {
-        await adminState.sb.auth.signOut();
-        showLoginScreen('هذا الحساب ليس لديه صلاحية مشرف');
-        return;
-      }
-      await showAdminApp(user);
     }
 
     async function handleAdminLogin(e) {
       e.preventDefault();
-      const email = document.getElementById('admin-login-email').value.trim();
+      const username = document.getElementById('admin-login-email').value.trim().toLowerCase();
       const password = document.getElementById('admin-login-password').value;
       const btn = document.getElementById('admin-login-btn');
       const oldHtml = btn.innerHTML;
       setBusy(btn, true, '<i class="fa-solid fa-spinner fa-spin"></i><span>جاري الدخول...</span>');
 
-      const { data, error } = await adminState.sb.auth.signInWithPassword({ email, password });
+      const { data: token, error } = await adminState.sb.rpc('admin_login', { p_username: username, p_password: password });
       setBusy(btn, false, oldHtml);
 
-      if (error || !data.user) {
-        showLoginScreen('البريد أو كلمة المرور غير صحيحة');
+      if (error) {
+        console.warn(error);
+        showLoginScreen(/مقفل/.test(error.message || '') ? error.message : 'تعذر الاتصال بقاعدة البيانات. تأكد من تشغيل ملف supabase-setup.sql');
         return;
       }
+      if (!token) {
+        showLoginScreen('اسم المستخدم أو كلمة المرور غير صحيحة');
+        return;
+      }
+      setToken(token);
       document.getElementById('admin-login-password').value = '';
-      await checkAdminAndEnter(data.user);
+      await showAdminApp(username);
     }
 
     async function handleAdminLogout() {
-      await adminState.sb.auth.signOut();
+      const token = getToken();
+      setToken('');
+      if (token) await adminState.sb.rpc('admin_logout', { p_token: token });
       adminState.vehicles = [];
       adminState.delegateLocations = [];
       adminState.orders = [];
@@ -434,15 +443,13 @@
 
     // ==================== DATA SYNC ====================
     async function syncAllAdminData() {
-      const sb = adminState.sb;
-      const [vRes, dRes, oRes] = await Promise.all([
-        sb.from('pickup_vehicles').select('*').order('id', { ascending: true }),
-        sb.from('delegate_pickup_locations').select('*').order('id', { ascending: false }),
-        sb.from('mushaf_orders').select('*').order('created_at', { ascending: false })
-      ]);
+      const { data, error } = await adminRpc('admin_get_data');
+      if (error) {
+        if (!/SESSION_EXPIRED/.test(error.message || '')) dbError(error, 'تعذر جلب البيانات');
+        return;
+      }
 
-      if (vRes.error) dbError(vRes.error, 'تعذر جلب السيارات');
-      else adminState.vehicles = vRes.data.map(r => ({
+      adminState.vehicles = (data.vehicles || []).map(r => ({
         id: r.id,
         name: r.name || '',
         area: r.area || '',
@@ -452,8 +459,7 @@
         capacityPercent: Number(r.capacity_percent ?? 0)
       }));
 
-      if (dRes.error) dbError(dRes.error, 'تعذر جلب مواقع المندوب');
-      else adminState.delegateLocations = dRes.data.map(r => ({
+      adminState.delegateLocations = (data.delegates || []).map(r => ({
         id: r.id,
         name: r.name || '',
         area: r.area || '',
@@ -462,8 +468,7 @@
         status: r.status || 'متاح'
       }));
 
-      if (oRes.error) dbError(oRes.error, 'تعذر جلب الطلبات');
-      else adminState.orders = oRes.data.map(r => ({
+      adminState.orders = (data.orders || []).map(r => ({
         id: r.tracking_code || String(r.id),
         donorName: r.donor_name || 'مساهم كريم',
         donorPhone: r.donor_phone || '',
@@ -524,7 +529,7 @@
     async function deleteVehiclePoint(id) {
       const item = adminState.vehicles.find(v => String(v.id) === String(id));
       if (!item || !confirm(`حذف «${item.name}»؟`)) return;
-      const { error } = await adminState.sb.from('pickup_vehicles').delete().eq('id', id);
+      const { error } = await adminRpc('admin_delete_vehicle', { p_id: Number(id) });
       if (error) return dbError(error, 'تعذر حذف السيارة');
       adminState.vehicles = adminState.vehicles.filter(v => String(v.id) !== String(id));
       renderVehiclesAdmin();
@@ -553,9 +558,7 @@
       const btn = document.getElementById('vehicle-submit-btn');
       const oldHtml = btn.innerHTML;
       setBusy(btn, true, '<i class="fa-solid fa-spinner fa-spin"></i><span>جاري الحفظ...</span>');
-      const { error } = editId
-        ? await adminState.sb.from('pickup_vehicles').update(payload).eq('id', editId)
-        : await adminState.sb.from('pickup_vehicles').insert(payload);
+      const { error } = await adminRpc('admin_save_vehicle', { p_id: editId ? Number(editId) : null, p_data: payload });
       setBusy(btn, false, oldHtml);
 
       if (error) return dbError(error, 'تعذر حفظ السيارة');
@@ -616,7 +619,7 @@
     async function deleteDelegateLocation(id) {
       const item = adminState.delegateLocations.find(loc => String(loc.id) === String(id));
       if (!item || !confirm(`حذف «${item.name}»؟`)) return;
-      const { error } = await adminState.sb.from('delegate_pickup_locations').delete().eq('id', id);
+      const { error } = await adminRpc('admin_delete_delegate', { p_id: Number(id) });
       if (error) return dbError(error, 'تعذر حذف الموقع');
       adminState.delegateLocations = adminState.delegateLocations.filter(loc => String(loc.id) !== String(id));
       renderDelegateLocationsAdmin();
@@ -643,9 +646,7 @@
       const btn = document.getElementById('delegate-submit-btn');
       const oldHtml = btn.innerHTML;
       setBusy(btn, true, '<i class="fa-solid fa-spinner fa-spin"></i><span>جاري الحفظ...</span>');
-      const { error } = editId
-        ? await adminState.sb.from('delegate_pickup_locations').update(payload).eq('id', editId)
-        : await adminState.sb.from('delegate_pickup_locations').insert(payload);
+      const { error } = await adminRpc('admin_save_delegate', { p_id: editId ? Number(editId) : null, p_data: payload });
       setBusy(btn, false, oldHtml);
 
       if (error) return dbError(error, 'تعذر حفظ الموقع');
@@ -686,16 +687,12 @@
       const previous = order ? order.step : 1;
       if (selectEl) selectEl.disabled = true;
 
-      const { data, error } = await adminState.sb
-        .from('mushaf_orders')
-        .update({ step: stepNum })
-        .eq('tracking_code', trackingCode)
-        .select('tracking_code');
+      const { error } = await adminRpc('admin_update_step', { p_code: trackingCode, p_step: stepNum });
 
       if (selectEl) selectEl.disabled = false;
-      if (error || !data || data.length === 0) {
+      if (error) {
         if (selectEl) selectEl.value = String(previous);
-        return dbError(error || { message: 'لم يتم العثور على الطلب' }, 'تعذر تحديث المرحلة');
+        return dbError(error, 'تعذر تحديث المرحلة');
       }
       if (order) order.step = stepNum;
       showToast(`تم تحديث مرحلة الطلب ${trackingCode} إلى ${stepNum}/4`);
@@ -738,18 +735,21 @@
       }).join('');
     }
 
+
     // ==================== INIT ====================
     document.addEventListener('DOMContentLoaded', async () => {
       if (!initSupabase()) {
         showLoginScreen('تعذر تحميل مكتبة قاعدة البيانات، تحقق من الاتصال بالإنترنت');
         return;
       }
-      const { data: { session } } = await adminState.sb.auth.getSession();
-      if (session && session.user) {
-        await checkAdminAndEnter(session.user);
-      } else {
-        showLoginScreen();
+      const token = getToken();
+      if (!token) return showLoginScreen();
+      const { data: username, error } = await adminState.sb.rpc('admin_whoami', { p_token: token });
+      if (error || !username) {
+        setToken('');
+        return showLoginScreen();
       }
+      await showAdminApp(username);
     });
   </script>
 </body>
