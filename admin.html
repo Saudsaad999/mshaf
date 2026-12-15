@@ -303,6 +303,39 @@
       <div id="admin-orders-list" class="space-y-3"></div>
     </section>
 
+    <!-- Admin Users -->
+    <section id="admin-users-section" class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/80 shadow-sm space-y-5">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-users-gear"></i>
+        </div>
+        <div>
+          <h3 class="font-black text-emerald-950 text-base sm:text-lg">المستخدمون (المشرفون)</h3>
+          <p class="text-xs text-slate-500 mt-0.5">إضافة مستخدم جديد للوحة الإدارة، تغيير كلمة المرور، أو حذف مستخدم.</p>
+        </div>
+      </div>
+
+      <form id="admin-user-form" onsubmit="addAdminUser(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-50/80 p-4 sm:p-5 rounded-2xl border border-slate-200/80">
+        <div>
+          <label for="new-admin-username" class="block text-xs font-bold text-slate-700 mb-1.5">اسم المستخدم *</label>
+          <input id="new-admin-username" type="text" required minlength="3" maxlength="30" pattern="[A-Za-z0-9_.\-]{3,30}" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" placeholder="ahmad" class="w-full p-3 rounded-xl bg-white border border-slate-200 text-sm font-bold text-slate-800 focus:border-emerald-600 focus:outline-none" />
+          <p class="text-[11px] text-slate-500 mt-1">حروف إنجليزية أو أرقام، بدون مسافات.</p>
+        </div>
+        <div>
+          <label for="new-admin-password" class="block text-xs font-bold text-slate-700 mb-1.5">كلمة المرور *</label>
+          <input id="new-admin-password" type="password" required minlength="8" autocomplete="new-password" dir="ltr" class="w-full p-3 rounded-xl bg-white border border-slate-200 text-sm font-bold text-slate-800 focus:border-emerald-600 focus:outline-none" />
+          <p class="text-[11px] text-slate-500 mt-1">8 أحرف على الأقل.</p>
+        </div>
+        <div class="flex items-start sm:pt-6">
+          <button type="submit" id="admin-user-submit-btn" class="w-full bg-emerald-800 hover:bg-emerald-700 text-white text-sm font-extrabold py-3 px-4 rounded-xl shadow transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-user-plus"></i><span>إضافة مستخدم</span>
+          </button>
+        </div>
+      </form>
+
+      <div id="admin-users-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
   </main>
   </div>
 
@@ -314,7 +347,9 @@
       sb: null,
       vehicles: [],
       delegateLocations: [],
-      orders: []
+      orders: [],
+      users: [],
+      currentUser: ''
     };
 
     // ==================== HELPERS ====================
@@ -401,8 +436,9 @@
     async function showAdminApp(username) {
       document.getElementById('admin-login-screen').classList.add('hidden');
       document.getElementById('admin-app').classList.remove('hidden');
+      adminState.currentUser = username || '';
       document.getElementById('admin-user-email').textContent = username || '';
-      await syncAllAdminData();
+      await Promise.all([syncAllAdminData(), loadAdminUsers()]);
     }
 
     async function handleAdminLogin(e) {
@@ -735,6 +771,74 @@
       }).join('');
     }
 
+
+    // ==================== ADMIN USERS ====================
+    async function loadAdminUsers() {
+      const { data, error } = await adminRpc('admin_list_accounts');
+      if (error) return dbError(error, 'تعذر جلب المستخدمين');
+      adminState.users = data || [];
+      renderAdminUsers();
+    }
+
+    function renderAdminUsers() {
+      const container = document.getElementById('admin-users-list');
+      if (!container) return;
+      const me = adminState.currentUser;
+      container.innerHTML = (adminState.users || []).map(u => {
+        const isMe = u.username === me;
+        return `
+        <div class="p-4 rounded-2xl border border-slate-200 bg-white flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center justify-center shrink-0"><i class="fa-solid fa-user"></i></div>
+            <div class="min-w-0">
+              <div class="font-extrabold text-sm text-emerald-950 truncate" dir="ltr">${esc(u.username)}</div>
+              <div class="text-[11px] text-slate-500">${isMe ? 'حسابك الحالي' : 'أضيف ' + esc(String(u.created_at || '').slice(0, 10))}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="changeAdminPassword('${esc(u.username)}')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold px-3 py-1.5 rounded-xl transition"><i class="fa-solid fa-key ml-1"></i>كلمة المرور</button>
+            ${isMe ? '' : `<button type="button" onclick="deleteAdminUser('${esc(u.username)}')" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold px-2.5 py-1.5 rounded-xl transition"><i class="fa-solid fa-trash"></i></button>`}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    async function addAdminUser(e) {
+      e.preventDefault();
+      const username = document.getElementById('new-admin-username').value.trim().toLowerCase();
+      const password = document.getElementById('new-admin-password').value;
+      const btn = document.getElementById('admin-user-submit-btn');
+      const oldHtml = btn.innerHTML;
+      setBusy(btn, true, '<i class="fa-solid fa-spinner fa-spin"></i><span>جاري الإضافة...</span>');
+      const { error } = await adminRpc('admin_add_account', { p_username: username, p_password: password });
+      setBusy(btn, false, oldHtml);
+      if (error) return dbError(error, 'تعذر إضافة المستخدم');
+      document.getElementById('admin-user-form').reset();
+      showToast(`تم إضافة المستخدم ${username}`);
+      await loadAdminUsers();
+    }
+
+    async function changeAdminPassword(username) {
+      const password = prompt(`كلمة المرور الجديدة للمستخدم «${username}» (8 أحرف على الأقل):`);
+      if (password === null) return;
+      if (password.length < 8) return showToast('كلمة المرور يجب أن تكون 8 أحرف على الأقل', 'info');
+      const { error } = await adminRpc('admin_change_password', { p_username: username, p_password: password });
+      if (error) return dbError(error, 'تعذر تغيير كلمة المرور');
+      if (username === adminState.currentUser) {
+        setToken('');
+        showLoginScreen('تم تغيير كلمة المرور، سجّل الدخول بكلمة المرور الجديدة');
+        return;
+      }
+      showToast(`تم تغيير كلمة مرور ${username}`);
+    }
+
+    async function deleteAdminUser(username) {
+      if (!confirm(`حذف المستخدم «${username}»؟ لن يتمكن من دخول لوحة الإدارة.`)) return;
+      const { error } = await adminRpc('admin_delete_account', { p_username: username });
+      if (error) return dbError(error, 'تعذر حذف المستخدم');
+      showToast(`تم حذف المستخدم ${username}`);
+      await loadAdminUsers();
+    }
 
     // ==================== INIT ====================
     document.addEventListener('DOMContentLoaded', async () => {
